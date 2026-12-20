@@ -1,0 +1,83 @@
+:root {
+  /* Palette — Warm cream & soft pastel (NO saturated blue, NO pure white/black) */
+  --bg: #FAF6EF;
+  --surface: #FFFDF9;
+  --surface-alt: #F3ECE0;
+  --surface-hover: #EFE6D6;
+  --border: #E8DFD0;
+  --border-strong: #D7CAB4;
+
+  --text: #3B342C;
+  --text-muted: #8A7F70;
+  --text-inverse: #FFFDF9;
+
+  --primary: #C28A5B;
+  --primary-hover: #AD774A;
+  --primary-soft: rgba(194, 138, 91, 0.14);
+  --primary-ring: rgba(194, 138, 91, 0.28);
+
+  --accent-sage: #9DB59B;
+  --accent-sage-soft: rgba(157, 181, 155, 0.22);
+  --accent-sage-text: #465E44;
+
+  --accent-sand: #E3C9A0;
+  --accent-sand-soft: rgba(227, 201, 160, 0.30);
+  --accent-sand-text: #6E542B;
+
+  --accent-blush: #E6B7A9;
+  --accent-blush-soft: rgba(230, 183, 169, 0.30);
+  --accent-blush-text: #7C4435;
+
+  --accent-clay: #D9A27E;
+  --accent-clay-soft: rgba(217, 162, 126, 0.26);
+  --accent-clay-text: #6E462D;
+
+  --accent-mist: #B7C4C2;
+  --accent-mist-soft: rgba(183, 196, 194, 0.30);
+  --accent-mist-text: #465654;
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans', 'Inter', system-ui, -apple-system, sans-serif;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --text-2xl: 40px;
+
+  /* Spacing (8px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius-input: 10px;
+  --radius-card: 14px;
+  --radius-dialog: 16px;
+  --radius-pill: 999px;
+
+  /* Depth — soft warm shadows */
+  --shadow-sm: 0 2px 10px rgba(120, 90, 50, 0.05);
+  --shadow-card: 0 6px 24px rgba(120, 90, 50, 0.08);
+  --shadow-hover: 0 10px 28px rgba(120, 90, 50, 0.12);
+  --shadow-dialog: 0 18px 48px rgba(90, 66, 38, 0.16);
+  --backdrop-warm: rgba(74, 58, 41, 0.32);
+
+  /* Layout */
+  --sidebar-width: 256px;
+  --topbar-height: 68px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-base: 220ms;
+  --duration-route: 250ms;
+}
