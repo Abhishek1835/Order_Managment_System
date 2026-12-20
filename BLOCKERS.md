@@ -1,4 +1,5 @@
 # Blockers Log
 
 1. **Maven (`mvn`) not on PATH**: `mvn` command is not installed or not in the system `PATH` in this environment. The Spring Boot 3.4.2 backend (`backend/`) is fully written with all 5 entities, repositories, DTOs, services, business rules, controllers, exception handling, and Swagger UI, and is ready to build/run once Apache Maven is installed (`mvn spring-boot:run`) or opened in an IDE (IntelliJ / VS Code) that bundles Maven.
-2. **Backend runtime & curl verification (Step 4) and `mvn -B test` (Step 10)**: Could not be executed in this session due to item #1 above. Comprehensive JUnit 5 / Mockito / MockMvc test suites are still written in `backend/src/test/` for immediate execution once Maven is available.
+2. **Backend runtime & curl verification (Step 4) and `mvn -B test` (Step 10)**: Could not be executed in this session due to item #1 above. Comprehensive JUnit 5 / Mockito test suites are written in `backend/src/test/` for immediate execution once Maven is available.
+3. **Angular `npm install` / `ng build` (Step 8)**: `npm install` timed out inside the sandboxed environment (no outbound npm registry access). All Angular 19 source files, styles, routes, services, shared components, and feature pages are complete and committed; run `npm --prefix frontend install` followed by `npm --prefix frontend run build` locally with internet access.
