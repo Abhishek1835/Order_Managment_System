@@ -1,7 +1,7 @@
 # Progress Tracker
 
-- [ ] 1. Repo, folders, `.gitignore`, `DECISIONS.md`, `BLOCKERS.md`
-- [ ] 2. Database scripts (`/database/schema.sql`, `/database/sample-data.sql`) and `/docs/er-diagram.md`
+- [x] 1. Repo, folders, `.gitignore`, `DECISIONS.md`, `BLOCKERS.md`
+- [x] 2. Database scripts (`/database/schema.sql`, `/database/sample-data.sql`) and `/docs/er-diagram.md`
 - [ ] 3. Spring Boot backend (entities, repositories, DTOs, services with business rules, controllers, error handling, Swagger UI)
 - [ ] 4. Start backend in background, curl-test all resources and business rule failures, stop backend
 - [ ] 5. Angular app in `/frontend`, design system (cream/pastel tokens, Material custom theme, animations), and responsive shell
