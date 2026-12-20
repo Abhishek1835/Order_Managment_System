@@ -51,6 +51,6 @@ class SupplierServiceTest {
         ConflictException ex = assertThrows(ConflictException.class, () -> supplierService.delete(1L));
         assertTrue(ex.getMessage().contains("2 quotation(s)"));
         assertTrue(ex.getMessage().contains("1 purchase order(s)"));
-        verify(supplierRepository, never()).delete(any());
+        verify(supplierRepository, never()).delete(any(Supplier.class));
     }
 }
