@@ -39,6 +39,12 @@ public class SupplierDto {
     @Size(max = 100, message = "City must not exceed 100 characters")
     private String city;
 
+    @Size(max = 100, message = "State must not exceed 100 characters")
+    private String state;
+
+    private Double latitude;
+    private Double longitude;
+
     private SupplierStatus status = SupplierStatus.ACTIVE;
 
     private long quotationCount;
@@ -106,6 +112,30 @@ public class SupplierDto {
 
     public void setCity(String city) {
         this.city = city;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public void setState(String state) {
+        this.state = state;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
     }
 
     public SupplierStatus getStatus() {

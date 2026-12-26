@@ -30,14 +30,30 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
 
     <ng-container *ngIf="!loading && po">
       <div class="cream-card stepper-card animate-enter">
-        <div class="stepper">
-          <div class="step" *ngFor="let step of mainSteps"
-               [class.active]="po.status === step"
-               [class.done]="isStepDone(step)">
-            <span class="step-dot"></span>
-            <span class="step-label">{{ step.replace('_', ' ') }}</span>
+        <div class="pipeline-stage" *ngIf="po.status !== 'CANCELLED'; else cancelledTrack">
+          <div class="pipeline-track">
+            <div class="parcel-mover" [style.transform]="parcelTransform">
+              <div class="mini-cube" aria-hidden="true">
+                <span class="mc-face mc-front"></span>
+                <span class="mc-face mc-top"></span>
+                <span class="mc-face mc-side"></span>
+              </div>
+            </div>
+            <div class="block-step"
+                 *ngFor="let step of mainSteps; let i = index"
+                 [class.done]="isStepDone(step)"
+                 [class.active]="po.status === step">
+              <span class="block-index">0{{ i + 1 }}</span>
+              <span class="block-label">{{ step.replace('_', ' ') }}</span>
+            </div>
           </div>
         </div>
+        <ng-template #cancelledTrack>
+          <div class="cancelled-state">
+            <span class="material-icons-round">block</span>
+            <span>Order Cancelled — removed from active delivery pipeline</span>
+          </div>
+        </ng-template>
         <div class="transition-bar" *ngIf="nextStatuses.length > 0">
           <span class="muted-text bar-label">Available transitions:</span>
           <button type="button"
@@ -85,13 +101,83 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
   `,
   styles: [`
     .stepper-card { margin-bottom: var(--space-5); }
-    .stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .step { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--radius-pill); background: var(--surface-alt); color: var(--text-muted); font-size: var(--text-xs); font-weight: 600; }
-    .step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
-    .step.done { background: var(--accent-sage-soft); color: var(--accent-sage-text); }
-    .step.done .step-dot { background: var(--accent-sage); }
-    .step.active { background: var(--primary); color: var(--text-inverse); }
-    .step.active .step-dot { background: var(--text-inverse); }
+    .pipeline-stage { perspective: 900px; padding: 26px 8px 8px; }
+    .pipeline-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      transform: rotateX(10deg);
+      transform-style: preserve-3d;
+    }
+    .parcel-mover {
+      position: absolute;
+      top: -28px;
+      left: 0;
+      width: 25%;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+    }
+    .mini-cube {
+      position: relative;
+      width: 22px;
+      height: 18px;
+      transform-style: preserve-3d;
+      transform: rotateX(-16deg) rotateY(28deg);
+    }
+    .mc-face { position: absolute; border: 1px solid rgba(59, 52, 44, 0.16); border-radius: 2px; }
+    .mc-front { width: 22px; height: 18px; background: #C28A5B; transform: translateZ(11px); }
+    .mc-top   { width: 22px; height: 22px; background: #E3C9A0; transform: rotateX(90deg) translateZ(11px); }
+    .mc-side  { width: 22px; height: 18px; background: #AD774A; transform: rotateY(90deg) translateZ(11px); }
+    .block-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 16px 12px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      transform: translateZ(0) translateY(0);
+      transition: transform 280ms var(--ease-out), opacity 220ms ease;
+    }
+    .block-index { font-size: 10px; opacity: 0.7; }
+    .block-step.done {
+      background: var(--accent-sage-soft);
+      border-color: var(--accent-sage);
+      color: var(--accent-sage-text);
+      transform: translateZ(12px) translateY(-5px);
+    }
+    .block-step.active {
+      background: var(--primary);
+      border-color: var(--primary-hover);
+      color: var(--text-inverse);
+      transform: translateZ(18px) translateY(-8px);
+      box-shadow: 0 0 0 6px var(--primary-ring), var(--shadow-hover);
+    }
+    .cancelled-state {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px; border-radius: var(--radius-input);
+      background: var(--surface-alt); border: 1px dashed var(--border-strong);
+      color: var(--text-muted); font-size: var(--text-sm); font-weight: 500;
+    }
+    @media (max-width: 720px) {
+      .pipeline-stage { padding-top: 8px; }
+      .pipeline-track { grid-template-columns: 1fr; transform: none; gap: 8px; }
+      .parcel-mover { display: none; }
+      .block-step, .block-step.done, .block-step.active { transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .parcel-mover, .block-step { transition: none; }
+      .pipeline-track { transform: none; }
+    }
     .transition-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border); }
     .bar-label { font-size: var(--text-xs); }
     .detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-5); }
@@ -138,6 +224,11 @@ export class PoDetailComponent implements OnInit {
       },
       error: () => { this.loading = false; }
     });
+  }
+
+  get parcelTransform(): string {
+    const idx = this.po ? Math.max(0, this.mainSteps.indexOf(this.po.status)) : 0;
+    return `translateX(${idx * 100}%)`;
   }
 
   get nextStatuses(): PurchaseOrderStatus[] {

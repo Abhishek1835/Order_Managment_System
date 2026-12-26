@@ -40,15 +40,18 @@ public class PurchaseOrderService {
     private final SupplierService supplierService;
     private final PurchaseRequisitionService requisitionService;
     private final QuotationRepository quotationRepository;
+    private final DeliverySiteService deliverySiteService;
 
     public PurchaseOrderService(PurchaseOrderRepository purchaseOrderRepository,
                                 SupplierService supplierService,
                                 PurchaseRequisitionService requisitionService,
-                                QuotationRepository quotationRepository) {
+                                QuotationRepository quotationRepository,
+                                DeliverySiteService deliverySiteService) {
         this.purchaseOrderRepository = purchaseOrderRepository;
         this.supplierService = supplierService;
         this.requisitionService = requisitionService;
         this.quotationRepository = quotationRepository;
+        this.deliverySiteService = deliverySiteService;
     }
 
     @Transactional(readOnly = true)
@@ -122,10 +125,17 @@ public class PurchaseOrderService {
 
         validateBusinessRules(dto.getOrderDate(), dto.getExpectedDeliveryDate(), amount);
 
+        if (dto.getDeliverySiteId() == null) {
+            throw new BusinessRuleException("Delivery site is required for new purchase orders.",
+                    List.of(new FieldErrorItem("deliverySiteId", "Please select a receiving plant / delivery site")));
+        }
+        DeliverySite site = deliverySiteService.findOrThrow(dto.getDeliverySiteId());
+
         PurchaseOrder po = new PurchaseOrder();
         po.setPoNumber(poNumber);
         po.setSupplier(supplier);
         po.setRequisition(req);
+        po.setDeliverySite(site);
         po.setOrderDate(dto.getOrderDate());
         po.setExpectedDeliveryDate(dto.getExpectedDeliveryDate());
         po.setTotalAmount(amount);
@@ -167,6 +177,9 @@ public class PurchaseOrderService {
         po.setPoNumber(poNumber);
         po.setSupplier(supplier);
         po.setRequisition(req);
+        if (dto.getDeliverySiteId() != null) {
+            po.setDeliverySite(deliverySiteService.findOrThrow(dto.getDeliverySiteId()));
+        }
         po.setOrderDate(dto.getOrderDate());
         po.setExpectedDeliveryDate(dto.getExpectedDeliveryDate());
         po.setTotalAmount(amount);
@@ -241,6 +254,12 @@ public class PurchaseOrderService {
         dto.setRequisitionId(po.getRequisition().getRequisitionId());
         dto.setRequestNumber(po.getRequisition().getRequestNumber());
         dto.setRequisitionItem(po.getRequisition().getItemDescription());
+        if (po.getDeliverySite() != null) {
+            dto.setDeliverySiteId(po.getDeliverySite().getDeliverySiteId());
+            dto.setDeliverySiteName(po.getDeliverySite().getName());
+            dto.setDeliverySiteCity(po.getDeliverySite().getCity());
+            dto.setDeliverySiteState(po.getDeliverySite().getState());
+        }
         dto.setOrderDate(po.getOrderDate());
         dto.setExpectedDeliveryDate(po.getExpectedDeliveryDate());
         dto.setTotalAmount(po.getTotalAmount());

@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   DashboardSummary,
+  DeliveryMapResponse,
+  DeliverySite,
   Product,
   PurchaseOrder,
   PurchaseRequisition,
@@ -70,5 +72,32 @@ export class DashboardService {
 
   getSummary(): Observable<DashboardSummary> {
     return this.http.get<DashboardSummary>(`${environment.apiBaseUrl}/dashboard/summary`);
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class DeliveryMapService {
+  constructor(private readonly http: HttpClient) {}
+
+  listSites(): Observable<DeliverySite[]> {
+    return this.http.get<DeliverySite[]>(`${environment.apiBaseUrl}/delivery-sites`);
+  }
+
+  getMapData(filters: {
+    status?: string;
+    from?: string;
+    to?: string;
+    supplierId?: number | null;
+    state?: string;
+    overdueOnly?: boolean;
+  } = {}): Observable<DeliveryMapResponse> {
+    const params: Record<string, string> = {};
+    if (filters.status) params['status'] = filters.status;
+    if (filters.from) params['from'] = filters.from;
+    if (filters.to) params['to'] = filters.to;
+    if (filters.supplierId) params['supplierId'] = String(filters.supplierId);
+    if (filters.state) params['state'] = filters.state;
+    if (filters.overdueOnly) params['overdueOnly'] = 'true';
+    return this.http.get<DeliveryMapResponse>(`${environment.apiBaseUrl}/delivery-map`, { params });
   }
 }

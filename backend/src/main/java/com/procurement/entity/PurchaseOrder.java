@@ -28,6 +28,10 @@ public class PurchaseOrder {
     @JoinColumn(name = "requisition_id", nullable = false)
     private PurchaseRequisition requisition;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "delivery_site_id")
+    private DeliverySite deliverySite;
+
     @Column(name = "order_date", nullable = false)
     private LocalDate orderDate;
 
@@ -71,6 +75,14 @@ public class PurchaseOrder {
 
     public void setRequisition(PurchaseRequisition requisition) {
         this.requisition = requisition;
+    }
+
+    public DeliverySite getDeliverySite() {
+        return deliverySite;
+    }
+
+    public void setDeliverySite(DeliverySite deliverySite) {
+        this.deliverySite = deliverySite;
     }
 
     public LocalDate getOrderDate() {

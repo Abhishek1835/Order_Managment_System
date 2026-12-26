@@ -130,6 +130,9 @@ public class SupplierService {
         supplier.setPhone(dto.getPhone().trim());
         supplier.setAddress(dto.getAddress().trim());
         supplier.setCity(dto.getCity().trim());
+        supplier.setState(dto.getState() == null ? null : dto.getState().trim());
+        supplier.setLatitude(dto.getLatitude());
+        supplier.setLongitude(dto.getLongitude());
         supplier.setStatus(dto.getStatus() == null ? SupplierStatus.ACTIVE : dto.getStatus());
     }
 
@@ -151,6 +154,9 @@ public class SupplierService {
         dto.setPhone(s.getPhone());
         dto.setAddress(s.getAddress());
         dto.setCity(s.getCity());
+        dto.setState(s.getState());
+        dto.setLatitude(s.getLatitude());
+        dto.setLongitude(s.getLongitude());
         dto.setStatus(s.getStatus());
         dto.setQuotationCount(quotationRepository.countBySupplierSupplierId(s.getSupplierId()));
         dto.setPurchaseOrderCount(purchaseOrderRepository.countBySupplierSupplierId(s.getSupplierId()));

@@ -29,6 +29,7 @@ class WorkflowRulesTest {
     @Mock QuotationRepository quotationRepository;
     @Mock PurchaseOrderRepository purchaseOrderRepository;
     @Mock SupplierService supplierService;
+    @Mock DeliverySiteService deliverySiteService;
 
     @InjectMocks PurchaseRequisitionService requisitionService;
 
@@ -74,7 +75,7 @@ class WorkflowRulesTest {
     @Test
     void purchaseOrderRejectsExpectedDeliveryBeforeOrderDate() {
         PurchaseOrderService poService = new PurchaseOrderService(
-                purchaseOrderRepository, supplierService, requisitionService, quotationRepository);
+                purchaseOrderRepository, supplierService, requisitionService, quotationRepository, deliverySiteService);
 
         Supplier active = new Supplier();
         active.setSupplierId(1L);

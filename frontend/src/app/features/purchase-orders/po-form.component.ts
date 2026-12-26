@@ -3,8 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ApiErrorResponse, PurchaseOrder, PurchaseRequisition, Supplier } from '../../core/models/procurement.models';
-import { PurchaseOrderService, RequisitionService, SupplierService } from '../../core/services/resource.services';
+import { ApiErrorResponse, DeliverySite, PurchaseOrder, PurchaseRequisition, Supplier } from '../../core/models/procurement.models';
+import { DeliveryMapService, PurchaseOrderService, RequisitionService, SupplierService } from '../../core/services/resource.services';
 import { ToastService } from '../../core/services/toast.service';
 import { dateNotBefore } from '../../core/validators/date-order.validator';
 import { FormFieldComponent } from '../../shared/components/form-field.component';
@@ -49,6 +49,15 @@ import { PageHeaderComponent } from '../../shared/components/page-header.compone
           </select>
         </app-form-field>
 
+        <app-form-field label="Delivery Site (Receiving Plant)" [required]="true" [error]="getError('deliverySiteId')" class="form-grid-full">
+          <select class="select-cream" formControlName="deliverySiteId">
+            <option [ngValue]="null">Select receiving plant...</option>
+            <option *ngFor="let ds of deliverySites" [ngValue]="ds.deliverySiteId">
+              {{ ds.name }} — {{ ds.city }}, {{ ds.state }}
+            </option>
+          </select>
+        </app-form-field>
+
         <app-form-field label="Order Date" [required]="true" [error]="getError('orderDate')">
           <input type="date" class="input-cream" formControlName="orderDate" />
         </app-form-field>
@@ -74,10 +83,12 @@ export class PoFormComponent implements OnInit {
   private readonly service = inject(PurchaseOrderService);
   private readonly supplierService = inject(SupplierService);
   private readonly requisitionService = inject(RequisitionService);
+  private readonly deliveryMapService = inject(DeliveryMapService);
   private readonly toast = inject(ToastService);
 
   suppliers: Supplier[] = [];
   requisitions: PurchaseRequisition[] = [];
+  deliverySites: DeliverySite[] = [];
   saving = false;
   serverErrors: Record<string, string> = {};
 
@@ -87,6 +98,7 @@ export class PoFormComponent implements OnInit {
     poNumber: [''],
     requisitionId: [null as number | null, [Validators.required]],
     supplierId: [null as number | null, [Validators.required]],
+    deliverySiteId: [null as number | null, [Validators.required]],
     orderDate: [this.today, [Validators.required]],
     expectedDeliveryDate: [this.today, [Validators.required]],
     totalAmount: [null as number | null, [Validators.min(0.01)]]
@@ -98,6 +110,9 @@ export class PoFormComponent implements OnInit {
     });
     this.requisitionService.list({ status: 'APPROVED', size: 100 }).subscribe({
       next: (res) => { this.requisitions = res.content; }
+    });
+    this.deliveryMapService.listSites().subscribe({
+      next: (sites) => { this.deliverySites = sites; }
     });
 
     const qp = this.route.snapshot.queryParamMap;
@@ -135,6 +150,7 @@ export class PoFormComponent implements OnInit {
       poNumber: v.poNumber || undefined,
       supplierId: Number(v.supplierId),
       requisitionId: Number(v.requisitionId),
+      deliverySiteId: Number(v.deliverySiteId),
       orderDate: v.orderDate || this.today,
       expectedDeliveryDate: v.expectedDeliveryDate || this.today,
       totalAmount: v.totalAmount ? Number(v.totalAmount) : null,

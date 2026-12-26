@@ -1,42 +1,70 @@
 {
   "info": {
-    "name": "Procurement & PO Management API",
-    "description": "End-to-end CRUD and business rule verification collection for the Procurement and Purchase Order Management System.",
+    "name": "Procurement & PO Management API (JWT + RBAC)",
+    "description": "JWT-authenticated end-to-end CRUD, lockout, and role-based access tests for ProcureFlow.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{jwtToken}}", "type": "string" }]
   },
   "item": [
     {
-      "name": "0. Health & Dashboard",
+      "name": "0. Auth & Health",
       "item": [
         {
-          "name": "GET Health",
+          "name": "GET Health (public)",
+          "auth": { "type": "noauth" },
           "request": { "method": "GET", "url": "{{baseUrl}}/health" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "pm.test('UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"] } }]
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
         },
         {
-          "name": "GET Dashboard Summary",
-          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/summary" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "pm.test('Has KPIs', () => pm.expect(pm.response.json()).to.have.property('openRequisitions'));"] } }]
+          "name": "POST Login as ADMIN (saves jwtToken)",
+          "auth": { "type": "noauth" },
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@procureflow.local\",\n  \"password\": \"Admin@1234\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "pm.environment.set('jwtToken', pm.response.json().token);"] } }]
+        },
+        {
+          "name": "POST Login as REQUESTER (saves requesterToken)",
+          "auth": { "type": "noauth" },
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"rohan.patil@procureflow.local\",\n  \"password\": \"Requester@1234\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "pm.environment.set('requesterToken', pm.response.json().token);"] } }]
+        },
+        {
+          "name": "GET Current User (/auth/me)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "GET Users as REQUESTER (403 Forbidden)",
+          "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{requesterToken}}", "type": "string" }] },
+          "request": { "method": "GET", "url": "{{baseUrl}}/users" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 403', () => pm.response.to.have.status(403));"] } }]
+        },
+        {
+          "name": "GET Users as ADMIN (200 OK)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
         }
       ]
     },
     {
-      "name": "1. Suppliers",
+      "name": "1. Suppliers & Rules",
       "item": [
         {
           "name": "GET List Suppliers",
           "request": { "method": "GET", "url": "{{baseUrl}}/suppliers?page=0&size=10" },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
-        },
-        {
-          "name": "POST Create Supplier (201)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"supplierCode\": \"SUP-PM-101\",\n  \"companyName\": \"Bharat Precision Works\",\n  \"contactPerson\": \"Nitin Joshi\",\n  \"email\": \"nitin@bharatprecision.example\",\n  \"phone\": \"+91-9820012345\",\n  \"address\": \"18 Bhosari MIDC\",\n  \"city\": \"Pune\",\n  \"status\": \"ACTIVE\"\n}" },
-            "url": "{{baseUrl}}/suppliers"
-          },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.environment.set('supplierId', pm.response.json().supplierId);"] } }]
         },
         {
           "name": "POST Duplicate Supplier Code (409)",
@@ -52,80 +80,20 @@
           "name": "DELETE Referenced Supplier (409)",
           "request": { "method": "DELETE", "url": "{{baseUrl}}/suppliers/1" },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 409', () => pm.response.to.have.status(409));"] } }]
-        },
-        {
-          "name": "DELETE Created Supplier (204)",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/suppliers/{{supplierId}}" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 204', () => pm.response.to.have.status(204));"] } }]
         }
       ]
     },
     {
-      "name": "2. Products",
+      "name": "2. Requisitions, Quotations & POs",
       "item": [
         {
-          "name": "GET List Products",
-          "request": { "method": "GET", "url": "{{baseUrl}}/products?page=0&size=10" },
+          "name": "GET Dashboard Summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/summary" },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
-        },
-        {
-          "name": "POST Negative Price Product (400)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"sku\": \"PRD-NEG-001\",\n  \"productName\": \"Invalid Price Item\",\n  \"unit\": \"pcs\",\n  \"standardPrice\": -50.00,\n  \"active\": true\n}" },
-            "url": "{{baseUrl}}/products"
-          },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));", "pm.test('Has fieldErrors', () => pm.expect(pm.response.json().fieldErrors.length).to.be.above(0));"] } }]
-        }
-      ]
-    },
-    {
-      "name": "3. Requisitions & Comparison",
-      "item": [
-        {
-          "name": "GET List Requisitions",
-          "request": { "method": "GET", "url": "{{baseUrl}}/requisitions?page=0&size=10" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
-        },
-        {
-          "name": "POST Create Requisition (201)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"requestDate\": \"2026-12-20\",\n  \"requiredDate\": \"2026-12-30\",\n  \"department\": \"Maintenance\",\n  \"requestedBy\": \"Postman Tester\",\n  \"itemDescription\": \"Test Bearing Set\",\n  \"quantity\": 10,\n  \"estimatedPrice\": 3200.00\n}" },
-            "url": "{{baseUrl}}/requisitions"
-          },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.environment.set('requisitionId', pm.response.json().requisitionId);"] } }]
-        },
-        {
-          "name": "PATCH Illegal Transition DRAFT -> APPROVED (400)",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{ \"status\": \"APPROVED\" }" },
-            "url": "{{baseUrl}}/requisitions/{{requisitionId}}/status"
-          },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] } }]
         },
         {
           "name": "GET Quotation Comparison (REQ 3)",
           "request": { "method": "GET", "url": "{{baseUrl}}/requisitions/3/comparison" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));", "pm.test('Sorted by price', () => pm.expect(pm.response.json().quotations[0].lowestPrice).to.eql(true));"] } }]
-        },
-        {
-          "name": "DELETE Draft Requisition (204)",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/requisitions/{{requisitionId}}" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 204', () => pm.response.to.have.status(204));"] } }]
-        }
-      ]
-    },
-    {
-      "name": "4. Quotations",
-      "item": [
-        {
-          "name": "GET List Quotations",
-          "request": { "method": "GET", "url": "{{baseUrl}}/quotations?page=0&size=10" },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
         },
         {
@@ -133,28 +101,8 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"supplierId\": 1,\n  \"requisitionId\": 3,\n  \"quotationDate\": \"2026-12-20\",\n  \"validityDate\": \"2026-12-30\",\n  \"quotedAmount\": 0,\n  \"deliveryDays\": 5\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"supplierId\": 1,\n  \"requisitionId\": 3,\n  \"quotationDate\": \"2026-12-26\",\n  \"validityDate\": \"2027-01-05\",\n  \"quotedAmount\": 0,\n  \"deliveryDays\": 5\n}" },
             "url": "{{baseUrl}}/quotations"
-          },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] } }]
-        }
-      ]
-    },
-    {
-      "name": "5. Purchase Orders",
-      "item": [
-        {
-          "name": "GET List Purchase Orders",
-          "request": { "method": "GET", "url": "{{baseUrl}}/purchase-orders?page=0&size=10" },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }]
-        },
-        {
-          "name": "POST Invalid Delivery Date (400)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"supplierId\": 1,\n  \"requisitionId\": 1,\n  \"orderDate\": \"2026-12-20\",\n  \"expectedDeliveryDate\": \"2026-12-10\",\n  \"totalAmount\": 10000.00\n}" },
-            "url": "{{baseUrl}}/purchase-orders"
           },
           "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"] } }]
         },

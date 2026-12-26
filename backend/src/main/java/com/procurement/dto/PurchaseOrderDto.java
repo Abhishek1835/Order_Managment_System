@@ -24,6 +24,11 @@ public class PurchaseOrderDto {
     private String requestNumber;
     private String requisitionItem;
 
+    private Long deliverySiteId;
+    private String deliverySiteName;
+    private String deliverySiteCity;
+    private String deliverySiteState;
+
     @NotNull(message = "Order date is required")
     private LocalDate orderDate;
 
@@ -99,6 +104,38 @@ public class PurchaseOrderDto {
 
     public void setRequisitionItem(String requisitionItem) {
         this.requisitionItem = requisitionItem;
+    }
+
+    public Long getDeliverySiteId() {
+        return deliverySiteId;
+    }
+
+    public void setDeliverySiteId(Long deliverySiteId) {
+        this.deliverySiteId = deliverySiteId;
+    }
+
+    public String getDeliverySiteName() {
+        return deliverySiteName;
+    }
+
+    public void setDeliverySiteName(String deliverySiteName) {
+        this.deliverySiteName = deliverySiteName;
+    }
+
+    public String getDeliverySiteCity() {
+        return deliverySiteCity;
+    }
+
+    public void setDeliverySiteCity(String deliverySiteCity) {
+        this.deliverySiteCity = deliverySiteCity;
+    }
+
+    public String getDeliverySiteState() {
+        return deliverySiteState;
+    }
+
+    public void setDeliverySiteState(String deliverySiteState) {
+        this.deliverySiteState = deliverySiteState;
     }
 
     public LocalDate getOrderDate() {

@@ -50,38 +50,74 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
       </app-empty-state>
 
       <div class="compare-grid animate-enter" *ngIf="comparison.quotations.length > 0">
-        <div class="quote-card cream-card interactive"
+        <div class="quote-scene"
              *ngFor="let q of comparison.quotations"
-             [class.accepted-card]="q.status === 'ACCEPTED'">
-          <div class="badge-row">
-            <span class="flag lowest" *ngIf="q.lowestPrice">Lowest Price</span>
-            <span class="flag fastest" *ngIf="q.fastestDelivery">Fastest Delivery</span>
-            <app-status-badge [status]="q.status"></app-status-badge>
-          </div>
+             [class.raised]="q.lowestPrice || q.fastestDelivery">
+          <div class="quote-flipper" [class.flipped]="flippedIds.has(q.quotationId)">
+            <!-- Front Face -->
+            <div class="quote-card cream-card quote-face front"
+                 [class.accepted-card]="q.status === 'ACCEPTED'">
+              <div class="accepted-stamp" *ngIf="stampedId === q.quotationId">ACCEPTED</div>
 
-          <h3>{{ q.supplierName }}</h3>
-          <span class="muted-text code">{{ q.quotationNumber }} • {{ q.supplierCode }}</span>
+              <div class="badge-row">
+                <span class="flag lowest" *ngIf="q.lowestPrice">Lowest Price</span>
+                <span class="flag fastest" *ngIf="q.fastestDelivery">Fastest Delivery</span>
+                <app-status-badge [status]="q.status"></app-status-badge>
+              </div>
 
-          <div class="amount number-font">₹{{ q.quotedAmount | number:'1.2-2' }}</div>
+              <h3>{{ q.supplierName }}</h3>
+              <span class="muted-text code">{{ q.quotationNumber }} • {{ q.supplierCode }}</span>
 
-          <div class="quote-meta">
-            <div><span class="muted-text">Lead Time</span><strong>{{ q.deliveryDays }} days</strong></div>
-            <div><span class="muted-text">Valid Until</span><strong>{{ q.validityDate }}</strong></div>
-          </div>
+              <div class="amount number-font">₹{{ q.quotedAmount | number:'1.2-2' }}</div>
 
-          <div class="quote-actions">
-            <button type="button"
-                    class="btn-sage-soft full-btn"
-                    *ngIf="q.status === 'RECEIVED' || q.status === 'UNDER_REVIEW'"
-                    (click)="acceptQuote(q)">
-              <span class="material-icons-round">check_circle</span> Accept Quote
-            </button>
-            <a *ngIf="q.status === 'ACCEPTED' && comparison.requisitionStatus === 'APPROVED'"
-               [routerLink]="['/purchase-orders/new']"
-               [queryParams]="{ requisitionId: comparison.requisitionId, supplierId: q.supplierId, totalAmount: q.quotedAmount }"
-               class="btn-primary-soft full-btn">
-              <span class="material-icons-round">receipt_long</span> Create Purchase Order
-            </a>
+              <div class="quote-meta">
+                <div><span class="muted-text">Lead Time</span><strong>{{ q.deliveryDays }} days</strong></div>
+                <div><span class="muted-text">Valid Until</span><strong>{{ q.validityDate }}</strong></div>
+              </div>
+
+              <div class="quote-actions">
+                <button type="button"
+                        class="btn-secondary-soft full-btn flip-btn"
+                        [attr.aria-pressed]="flippedIds.has(q.quotationId)"
+                        (click)="toggleFlip(q.quotationId)">
+                  <span class="material-icons-round">flip</span> View Details
+                </button>
+                <button type="button"
+                        class="btn-sage-soft full-btn"
+                        *ngIf="q.status === 'RECEIVED' || q.status === 'UNDER_REVIEW'"
+                        (click)="acceptQuote(q)">
+                  <span class="material-icons-round">check_circle</span> Accept Quote
+                </button>
+                <a *ngIf="q.status === 'ACCEPTED' && comparison.requisitionStatus === 'APPROVED'"
+                   [routerLink]="['/purchase-orders/new']"
+                   [queryParams]="{ requisitionId: comparison.requisitionId, supplierId: q.supplierId, totalAmount: q.quotedAmount }"
+                   class="btn-primary-soft full-btn">
+                  <span class="material-icons-round">receipt_long</span> Create Purchase Order
+                </a>
+              </div>
+            </div>
+
+            <!-- Back Face -->
+            <div class="quote-card cream-card quote-face back">
+              <div class="badge-row">
+                <span class="flag lowest" *ngIf="q.lowestPrice">Lowest Price</span>
+                <span class="flag fastest" *ngIf="q.fastestDelivery">Fastest Delivery</span>
+              </div>
+              <h3>{{ q.quotationNumber }}</h3>
+              <dl class="back-details">
+                <div><dt>Supplier</dt><dd>{{ q.supplierName }} ({{ q.supplierCode }})</dd></div>
+                <div><dt>Quoted Date</dt><dd>{{ q.quotationDate }}</dd></div>
+                <div><dt>Valid Until</dt><dd>{{ q.validityDate }}</dd></div>
+                <div><dt>Delivery Lead Time</dt><dd>{{ q.deliveryDays }} days</dd></div>
+                <div><dt>Status</dt><dd>{{ q.status.replace('_', ' ') }}</dd></div>
+              </dl>
+              <button type="button"
+                      class="btn-secondary-soft full-btn"
+                      [attr.aria-pressed]="flippedIds.has(q.quotationId)"
+                      (click)="toggleFlip(q.quotationId)">
+                <span class="material-icons-round">flip</span> Back to Summary
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -91,20 +127,58 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge.compo
     .meta-strip { display: flex; gap: var(--space-7); flex-wrap: wrap; margin-bottom: var(--space-5); align-items: center; }
     .meta-strip .label { display: block; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em; }
     .meta-strip .val { font-size: var(--text-lg); }
-    .compare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4); }
-    .quote-card { display: flex; flex-direction: column; gap: 10px; }
-    .quote-card.accepted-card { border-color: var(--accent-sage); box-shadow: 0 8px 28px rgba(157, 181, 155, 0.25); }
+    .compare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-5); perspective: 1100px; }
+    .quote-scene { min-height: 310px; transition: transform 220ms var(--ease-out); }
+    .quote-scene.raised { transform: translateY(-6px); }
+    .quote-scene:hover .quote-flipper:not(.flipped) { transform: rotateX(3deg) rotateY(-3deg) translateY(-2px); }
+    .quote-flipper {
+      position: relative; width: 100%; height: 100%; min-height: 310px;
+      transform-style: preserve-3d;
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .quote-flipper.flipped { transform: rotateY(180deg); }
+    .quote-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .quote-face.back { transform: rotateY(180deg); justify-content: space-between; }
+    .quote-card.accepted-card { border-color: var(--accent-sage); box-shadow: 0 8px 28px rgba(157, 181, 155, 0.28); }
+    .accepted-stamp {
+      position: absolute; top: 18px; right: 16px;
+      padding: 4px 12px; border: 2px solid var(--accent-sage-text);
+      color: var(--accent-sage-text); border-radius: 6px;
+      font-weight: 800; font-size: 12px; letter-spacing: 0.08em;
+      transform: rotate(-12deg) scale(1);
+      animation: stampIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      pointer-events: none;
+    }
+    @keyframes stampIn {
+      0% { opacity: 0; transform: rotate(-22deg) scale(1.8); }
+      70% { opacity: 1; transform: rotate(-10deg) scale(0.95); }
+      100% { opacity: 1; transform: rotate(-12deg) scale(1); }
+    }
     .badge-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .flag { padding: 3px 10px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
     .flag.lowest { background: var(--accent-sage-soft); color: var(--accent-sage-text); }
     .flag.fastest { background: var(--accent-clay-soft); color: var(--accent-clay-text); }
-    .quote-card h3 { font-family: var(--font-display); font-size: var(--text-lg); margin-top: 4px; }
+    .quote-card h3 { font-family: var(--font-display); font-size: var(--text-lg); margin-top: 2px; }
     .code { font-size: var(--text-xs); }
-    .amount { font-size: 28px; font-weight: 700; color: var(--text); margin: 8px 0; }
-    .quote-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; background: var(--bg); border-radius: var(--radius-input); border: 1px solid var(--border); font-size: var(--text-xs); }
+    .amount { font-size: 28px; font-weight: 700; color: var(--text); margin: 4px 0; }
+    .quote-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 12px; background: var(--bg); border-radius: var(--radius-input); border: 1px solid var(--border); font-size: var(--text-xs); }
     .quote-meta span { display: block; }
-    .quote-actions { margin-top: auto; padding-top: 8px; }
+    .back-details { display: flex; flex-direction: column; gap: 8px; margin: 0; font-size: var(--text-xs); }
+    .back-details dt { color: var(--text-muted); text-transform: uppercase; font-size: 10px; }
+    .back-details dd { margin: 2px 0 0; font-weight: 500; }
+    .quote-actions { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+    .flip-btn { padding: 7px 12px; font-size: 12px; }
     .full-btn { width: 100%; box-sizing: border-box; }
+    @media (max-width: 720px) {
+      .quote-scene.raised { transform: none; }
+      .quote-scene:hover .quote-flipper:not(.flipped) { transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .quote-flipper, .quote-scene, .accepted-stamp { transition: none; animation: none; }
+    }
   `]
 })
 export class QuotationComparisonComponent implements OnInit {
@@ -117,7 +191,17 @@ export class QuotationComparisonComponent implements OnInit {
 
   comparison: QuotationComparisonResponse | null = null;
   loading = true;
+  flippedIds = new Set<number>();
+  stampedId: number | null = null;
   private requisitionId = 0;
+
+  toggleFlip(id: number): void {
+    if (this.flippedIds.has(id)) {
+      this.flippedIds.delete(id);
+    } else {
+      this.flippedIds.add(id);
+    }
+  }
 
   ngOnInit(): void {
     this.requisitionId = Number(this.route.snapshot.paramMap.get('id'));
@@ -145,8 +229,10 @@ export class QuotationComparisonComponent implements OnInit {
       if (!ok) return;
       this.quotationService.accept(q.quotationId).subscribe({
         next: () => {
+          this.stampedId = q.quotationId;
           this.toast.success(`Quotation ${q.quotationNumber} accepted.`);
           this.load();
+          setTimeout(() => { if (this.stampedId === q.quotationId) this.stampedId = null; }, 2400);
           if (this.comparison?.requisitionStatus === 'APPROVED') {
             const createPoRef = this.dialog.open(ConfirmDialogComponent, {
               data: {

@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -27,6 +28,7 @@ public class PurchaseRequisitionController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'EXECUTIVE', 'REQUESTER')")
     public ResponseEntity<PageResponse<RequisitionDto>> list(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String status,
@@ -37,32 +39,38 @@ public class PurchaseRequisitionController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'EXECUTIVE', 'REQUESTER')")
     public ResponseEntity<RequisitionDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(requisitionService.getById(id));
     }
 
     @GetMapping("/{id}/comparison")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'EXECUTIVE')")
     public ResponseEntity<QuotationComparisonResponse> compareQuotations(@PathVariable Long id) {
         return ResponseEntity.ok(quotationService.compareForRequisition(id));
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'REQUESTER')")
     public ResponseEntity<RequisitionDto> create(@Valid @RequestBody RequisitionDto dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(requisitionService.create(dto));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'REQUESTER')")
     public ResponseEntity<RequisitionDto> update(@PathVariable Long id, @Valid @RequestBody RequisitionDto dto) {
         return ResponseEntity.ok(requisitionService.update(id, dto));
     }
 
     @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'REQUESTER')")
     public ResponseEntity<RequisitionDto> updateStatus(@PathVariable Long id,
                                                        @Valid @RequestBody StatusUpdateRequest request) {
         return ResponseEntity.ok(requisitionService.updateStatus(id, request.status()));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'REQUESTER')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         requisitionService.delete(id);
         return ResponseEntity.noContent().build();

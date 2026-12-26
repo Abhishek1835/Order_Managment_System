@@ -43,6 +43,9 @@ export interface Supplier {
   phone: string;
   address: string;
   city: string;
+  state?: string;
+  latitude?: number | null;
+  longitude?: number | null;
   status: SupplierStatus;
   quotationCount?: number;
   purchaseOrderCount?: number;
@@ -133,6 +136,10 @@ export interface PurchaseOrder {
   requisitionId: number;
   requestNumber?: string;
   requisitionItem?: string;
+  deliverySiteId?: number | null;
+  deliverySiteName?: string;
+  deliverySiteCity?: string;
+  deliverySiteState?: string;
   orderDate: string;
   expectedDeliveryDate: string;
   totalAmount?: number | null;
@@ -152,4 +159,59 @@ export interface DashboardSummary {
   upcomingDeliveries: PurchaseOrder[];
   delayedDeliveries: PurchaseOrder[];
   recentRequisitions: PurchaseRequisition[];
+}
+
+export interface DeliverySite {
+  deliverySiteId: number;
+  name: string;
+  city: string;
+  state: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface DeliveryRouteItem {
+  purchaseOrderId: number;
+  poNumber: string;
+  supplierId: number;
+  supplierName: string;
+  fromCity: string;
+  fromState: string;
+  fromLat: number;
+  fromLng: number;
+  deliverySiteId: number;
+  toSiteName: string;
+  toCity: string;
+  toState: string;
+  toLat: number;
+  toLng: number;
+  itemDescription: string;
+  quantity: number;
+  totalAmount: number;
+  orderDate: string;
+  expectedDeliveryDate: string;
+  status: PurchaseOrderStatus;
+  overdue: boolean;
+  estimatedProgress: number;
+}
+
+export interface StateTotal {
+  state: string;
+  ordersSent: number;
+  ordersReceived: number;
+  pendingOrders: number;
+  overdueOrders: number;
+  totalValue: number;
+}
+
+export interface DeliveryMapResponse {
+  routes: DeliveryRouteItem[];
+  sendingTotals: StateTotal[];
+  receivingTotals: StateTotal[];
+  summary: {
+    inTransit: number;
+    received: number;
+    overdue: number;
+    totalValue: number;
+  };
 }

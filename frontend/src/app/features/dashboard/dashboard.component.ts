@@ -45,6 +45,40 @@ interface BarItem {
     </div>
 
     <ng-container *ngIf="!loading && summary">
+      <section class="workflow-strip animate-enter" aria-label="Procurement workflow">
+        <a routerLink="/requisitions" class="wf-card sand">
+          <span class="wf-step">01</span>
+          <span class="material-icons-round wf-icon">assignment</span>
+          <strong>Requisitions</strong>
+          <span class="wf-count number-font">{{ summary.openRequisitions }}</span>
+          <small>Open requests</small>
+        </a>
+        <span class="wf-arrow material-icons-round" aria-hidden="true">east</span>
+        <a routerLink="/quotations" class="wf-card clay">
+          <span class="wf-step">02</span>
+          <span class="material-icons-round wf-icon">request_quote</span>
+          <strong>Quotations</strong>
+          <span class="wf-count number-font">{{ summary.quotationsAwaitingReview }}</span>
+          <small>Awaiting review</small>
+        </a>
+        <span class="wf-arrow material-icons-round" aria-hidden="true">east</span>
+        <a routerLink="/purchase-orders" class="wf-card mist">
+          <span class="wf-step">03</span>
+          <span class="material-icons-round wf-icon">receipt_long</span>
+          <strong>Purchase Orders</strong>
+          <span class="wf-count number-font">{{ summary.openPurchaseOrders }}</span>
+          <small>Open orders</small>
+        </a>
+        <span class="wf-arrow material-icons-round" aria-hidden="true">east</span>
+        <a routerLink="/purchase-orders" class="wf-card sage">
+          <span class="wf-step">04</span>
+          <span class="material-icons-round wf-icon">local_shipping</span>
+          <strong>Deliveries</strong>
+          <span class="wf-count number-font">{{ summary.upcomingDeliveries.length }}</span>
+          <small>Due next 7 days</small>
+        </a>
+      </section>
+
       <section class="kpi-grid animate-enter">
         <app-stat-card
           label="Open Requisitions"
@@ -224,6 +258,68 @@ interface BarItem {
     </ng-container>
   `,
   styles: [`
+    .workflow-strip {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: var(--space-5);
+      perspective: 900px;
+    }
+    .wf-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px 18px;
+      border-radius: var(--radius-card);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      color: var(--text);
+      position: relative;
+      transform: rotateX(6deg) translateZ(0);
+      transform-style: preserve-3d;
+      transition: transform 220ms var(--ease-out), opacity 180ms ease;
+    }
+    .wf-card:hover {
+      transform: rotateX(0deg) translateY(-4px) scale(1.02);
+    }
+    .wf-card.sand { border-top: 4px solid var(--accent-sand); }
+    .wf-card.clay { border-top: 4px solid var(--accent-clay); }
+    .wf-card.mist { border-top: 4px solid var(--accent-mist); }
+    .wf-card.sage { border-top: 4px solid var(--accent-sage); }
+    .wf-step {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .wf-icon {
+      font-size: 20px;
+      color: var(--primary-hover);
+      margin-bottom: 2px;
+    }
+    .wf-card strong { font-size: var(--text-sm); }
+    .wf-count { font-size: 24px; font-weight: 700; line-height: 1.1; }
+    .wf-card small { font-size: 11px; color: var(--text-muted); }
+    .wf-arrow { color: var(--border-strong); font-size: 20px; }
+
+    @media (max-width: 960px) {
+      .workflow-strip { grid-template-columns: repeat(2, 1fr); }
+      .wf-arrow { display: none; }
+      .wf-card { transform: none; }
+      .wf-card:hover { transform: translateY(-2px); }
+    }
+    @media (max-width: 520px) {
+      .workflow-strip { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wf-card { transform: none; transition: none; }
+      .wf-card:hover { transform: none; }
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));

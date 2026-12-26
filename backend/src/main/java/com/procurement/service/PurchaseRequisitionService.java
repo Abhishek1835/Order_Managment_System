@@ -3,19 +3,24 @@ package com.procurement.service;
 import com.procurement.dto.FieldErrorItem;
 import com.procurement.dto.PageResponse;
 import com.procurement.dto.RequisitionDto;
+import com.procurement.entity.AppUser;
 import com.procurement.entity.Product;
 import com.procurement.entity.PurchaseRequisition;
 import com.procurement.entity.RequisitionStatus;
+import com.procurement.entity.UserRole;
+import com.procurement.exception.AuthException;
 import com.procurement.exception.BusinessRuleException;
 import com.procurement.exception.ConflictException;
 import com.procurement.exception.ResourceNotFoundException;
 import com.procurement.repository.PurchaseOrderRepository;
 import com.procurement.repository.PurchaseRequisitionRepository;
 import com.procurement.repository.QuotationRepository;
+import com.procurement.security.SecurityUtils;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,6 +78,10 @@ public class PurchaseRequisitionService {
                 RequisitionStatus parsed = parseStatus(status);
                 predicates.add(cb.equal(root.get("status"), parsed));
             }
+            AppUser current = SecurityUtils.getCurrentUser().orElse(null);
+            if (current != null && current.getRole() == UserRole.REQUESTER) {
+                predicates.add(cb.equal(cb.lower(root.get("requestedBy")), current.getFullName().trim().toLowerCase()));
+            }
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
@@ -87,7 +96,9 @@ public class PurchaseRequisitionService {
 
     @Transactional(readOnly = true)
     public RequisitionDto getById(Long id) {
-        return toDto(findOrThrow(id));
+        PurchaseRequisition req = findOrThrow(id);
+        enforceRequesterOwnership(req);
+        return toDto(req);
     }
 
     @Transactional
@@ -100,17 +111,31 @@ public class PurchaseRequisitionService {
         if (requisitionRepository.existsByRequestNumberIgnoreCase(requestNumber)) {
             throw new ConflictException("Request number '" + requestNumber + "' already exists.");
         }
+
+        // Auto-fill requestedBy and department from the logged-in user when authenticated
+        SecurityUtils.getCurrentUser().ifPresent(user -> {
+            dto.setRequestedBy(user.getFullName());
+            dto.setDepartment(user.getDepartment());
+        });
+
         validateBusinessRules(dto);
 
         PurchaseRequisition req = new PurchaseRequisition();
         applyFields(req, dto, requestNumber);
-        req.setStatus(dto.getStatus() == null ? RequisitionStatus.DRAFT : dto.getStatus());
+        req.setStatus(RequisitionStatus.DRAFT);
         return toDto(requisitionRepository.save(req));
     }
 
     @Transactional
     public RequisitionDto update(Long id, RequisitionDto dto) {
         PurchaseRequisition req = findOrThrow(id);
+        enforceRequesterOwnership(req);
+
+        AppUser current = SecurityUtils.getCurrentUser().orElse(null);
+        if (current != null && current.getRole() == UserRole.REQUESTER && req.getStatus() != RequisitionStatus.DRAFT) {
+            throw new AuthException(HttpStatus.FORBIDDEN, "Requesters can only edit requisitions in DRAFT status.");
+        }
+
         String requestNumber = (dto.getRequestNumber() == null || dto.getRequestNumber().isBlank())
                 ? req.getRequestNumber()
                 : dto.getRequestNumber().trim();
@@ -118,10 +143,15 @@ public class PurchaseRequisitionService {
         if (requisitionRepository.existsByRequestNumberIgnoreCaseAndRequisitionIdNot(requestNumber, id)) {
             throw new ConflictException("Request number '" + requestNumber + "' already exists.");
         }
+        if (current != null && current.getRole() == UserRole.REQUESTER) {
+            dto.setRequestedBy(current.getFullName());
+            dto.setDepartment(current.getDepartment());
+        }
         validateBusinessRules(dto);
 
         if (dto.getStatus() != null && dto.getStatus() != req.getStatus()) {
             validateTransition(req.getStatus(), dto.getStatus());
+            enforceTransitionRole(req.getStatus(), dto.getStatus());
             req.setStatus(dto.getStatus());
         }
 
@@ -132,9 +162,11 @@ public class PurchaseRequisitionService {
     @Transactional
     public RequisitionDto updateStatus(Long id, String rawStatus) {
         PurchaseRequisition req = findOrThrow(id);
+        enforceRequesterOwnership(req);
         RequisitionStatus next = parseStatus(rawStatus);
         if (next != req.getStatus()) {
             validateTransition(req.getStatus(), next);
+            enforceTransitionRole(req.getStatus(), next);
             req.setStatus(next);
             req = requisitionRepository.save(req);
         }
@@ -144,6 +176,7 @@ public class PurchaseRequisitionService {
     @Transactional
     public void delete(Long id) {
         PurchaseRequisition req = findOrThrow(id);
+        enforceRequesterOwnership(req);
         if (req.getStatus() != RequisitionStatus.DRAFT) {
             throw new ConflictException("Only DRAFT requisitions can be deleted. Current status: " + req.getStatus() + ".");
         }
@@ -187,6 +220,41 @@ public class PurchaseRequisitionService {
                     "Illegal requisition status transition: %s -> %s. Allowed next statuses: %s.",
                     current, next, allowed.isEmpty() ? "none" : allowed
             ));
+        }
+    }
+
+    private void enforceRequesterOwnership(PurchaseRequisition req) {
+        AppUser current = SecurityUtils.getCurrentUser().orElse(null);
+        if (current != null && current.getRole() == UserRole.REQUESTER) {
+            boolean owns = req.getRequestedBy() != null
+                    && req.getRequestedBy().trim().equalsIgnoreCase(current.getFullName().trim());
+            if (!owns) {
+                throw new AuthException(HttpStatus.FORBIDDEN, "You can only access your own requisitions.");
+            }
+        }
+    }
+
+    private void enforceTransitionRole(RequisitionStatus current, RequisitionStatus next) {
+        AppUser user = SecurityUtils.getCurrentUser().orElse(null);
+        if (user == null || user.getRole() == UserRole.ADMIN) {
+            return;
+        }
+        if (user.getRole() == UserRole.REQUESTER) {
+            boolean ok = current == RequisitionStatus.DRAFT
+                    && (next == RequisitionStatus.SUBMITTED || next == RequisitionStatus.CANCELLED);
+            if (!ok) {
+                throw new AuthException(HttpStatus.FORBIDDEN, "Requesters can only submit or cancel their own DRAFT requisitions.");
+            }
+        } else if (user.getRole() == UserRole.MANAGER) {
+            boolean ok = next == RequisitionStatus.APPROVED
+                    || next == RequisitionStatus.REJECTED
+                    || next == RequisitionStatus.CLOSED
+                    || next == RequisitionStatus.CANCELLED;
+            if (!ok) {
+                throw new AuthException(HttpStatus.FORBIDDEN, "Managers can approve, reject, close, or cancel requisitions.");
+            }
+        } else {
+            throw new AuthException(HttpStatus.FORBIDDEN, "Your role cannot change requisition status.");
         }
     }
 
