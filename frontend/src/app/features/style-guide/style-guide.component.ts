@@ -134,17 +134,17 @@ export class StyleGuideComponent {
   private readonly dialog = inject(MatDialog);
 
   readonly swatches = [
-    { name: 'Background', hex: '#FAF6EF' },
-    { name: 'Surface', hex: '#FFFDF9' },
-    { name: 'Surface Alt', hex: '#F3ECE0' },
-    { name: 'Border', hex: '#E8DFD0' },
-    { name: 'Text', hex: '#3B342C' },
-    { name: 'Primary', hex: '#C28A5B' },
-    { name: 'Sage', hex: '#9DB59B' },
-    { name: 'Sand', hex: '#E3C9A0' },
-    { name: 'Blush', hex: '#E6B7A9' },
-    { name: 'Clay', hex: '#D9A27E' },
-    { name: 'Mist', hex: '#B7C4C2' }
+    { name: 'Background', hex: '#0E1613' },
+    { name: 'Surface', hex: '#14201C' },
+    { name: 'Surface Alt', hex: '#101A16' },
+    { name: 'Surface Hover', hex: '#1B2B25' },
+    { name: 'Text', hex: '#F4F1EA' },
+    { name: 'Primary (Amber)', hex: '#F5A55C' },
+    { name: 'Mint (Success)', hex: '#7FE0B8' },
+    { name: 'Sand (Draft)', hex: '#F5C77E' },
+    { name: 'Coral (Alert)', hex: '#F08A7E' },
+    { name: 'Muted Text', hex: '#A4B0A9' },
+    { name: 'Mist (Info)', hex: '#8CB3B0' }
   ];
 
   openDialog(): void {

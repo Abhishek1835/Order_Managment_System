@@ -5,6 +5,7 @@ import { filter } from 'rxjs';
 import { routeFadeSlide } from './core/animations/route.animations';
 import { UserRole } from './core/models/auth.models';
 import { AuthService } from './core/services/auth.service';
+import { ThemeService } from './core/services/theme.service';
 import { ToastContainerComponent } from './shared/components/toast-container.component';
 
 interface NavItem {
@@ -74,6 +75,15 @@ interface NavItem {
                 <span>Create PO</span>
               </a>
 
+              <button type="button"
+                      class="theme-toggle-btn"
+                      (click)="themeService.toggle()"
+                      [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+                      [title]="themeService.theme() === 'dark' ? 'Switch to Light (Cream) theme' : 'Switch to Dark (Control Room) theme'">
+                <span class="material-icons-round">{{ themeService.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+                <span class="theme-label">{{ themeService.theme() === 'dark' ? 'Light' : 'Dark' }}</span>
+              </button>
+
               <div class="user-menu-wrap" *ngIf="auth.currentUser() as u">
                 <button type="button" class="user-trigger" (click)="userMenuOpen.set(!userMenuOpen())">
                   <span class="user-avatar">{{ u.fullName.charAt(0).toUpperCase() }}</span>
@@ -108,21 +118,27 @@ interface NavItem {
     <app-toast-container></app-toast-container>
   `,
   styles: [`
-    .shell { display: flex; min-height: 100vh; background: var(--bg); }
+    .shell {
+      display: flex; min-height: 100vh; background-color: var(--bg);
+      background-image: var(--shell-bg-image);
+      background-size: var(--shell-bg-size);
+      transition: background-color 220ms ease;
+    }
     .sidebar {
-      width: var(--sidebar-width); flex-shrink: 0; background: var(--surface-alt);
+      width: var(--sidebar-width); flex-shrink: 0; background: var(--sidebar-bg);
+      backdrop-filter: blur(12px);
       border-right: 1px solid var(--border); display: flex; flex-direction: column;
       padding: var(--space-5) var(--space-4); position: sticky; top: 0; height: 100vh;
-      box-sizing: border-box; z-index: 40; transition: transform var(--duration-base) var(--ease-out);
+      box-sizing: border-box; z-index: 40; transition: transform var(--duration-base) var(--ease-out), background-color 220ms ease;
     }
     .brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px var(--space-5); border-bottom: 1px solid var(--border); margin-bottom: var(--space-4); }
-    .brand-mark { width: 38px; height: 38px; border-radius: 12px; background: var(--primary); color: var(--text-inverse); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 20px; font-weight: 700; box-shadow: var(--shadow-sm); }
+    .brand-mark { width: 38px; height: 38px; border-radius: 12px; background: var(--primary); color: var(--text-inverse); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 20px; font-weight: 700; box-shadow: var(--primary-glow); }
     .brand-text strong { display: block; font-family: var(--font-display); font-size: 18px; color: var(--text); line-height: 1.15; }
     .brand-text span { font-size: 11px; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; }
     .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: var(--radius-pill); color: var(--text); font-size: var(--text-sm); font-weight: 500; transition: background-color 180ms ease, color 180ms ease; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: var(--radius-pill); color: var(--text-muted); font-size: var(--text-sm); font-weight: 500; transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
     .nav-item:hover { background: var(--surface-hover); color: var(--text); }
-    .nav-item.active { background: var(--primary); color: var(--text-inverse); box-shadow: var(--shadow-sm); }
+    .nav-item.active { background: var(--primary); color: var(--text-inverse); font-weight: 600; box-shadow: var(--primary-glow); }
     .nav-icon { font-size: 20px; opacity: 0.9; }
     .sidebar-footer { border-top: 1px solid var(--border); padding-top: var(--space-3); }
     .subtle-link { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius-input); font-size: var(--text-xs); color: var(--text-muted); }
@@ -130,10 +146,20 @@ interface NavItem {
     .subtle-link .material-icons-round { font-size: 18px; }
     .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      height: var(--topbar-height); background: rgba(250, 246, 239, 0.9); backdrop-filter: blur(8px);
+      height: var(--topbar-height); background: var(--topbar-bg); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border); padding: 0 var(--space-6);
       display: flex; align-items: center; gap: var(--space-3); position: sticky; top: 0; z-index: 20;
+      transition: background-color 220ms ease;
     }
+    .theme-toggle-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: var(--radius-pill); border: 1px solid var(--border-strong);
+      background: var(--btn-secondary-bg); color: var(--text); cursor: pointer;
+      font-family: var(--font-body); font-size: 12px; font-weight: 600;
+      transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+    .theme-toggle-btn:hover { background: var(--surface-hover); border-color: var(--primary); transform: translateY(-1px); }
+    .theme-toggle-btn .material-icons-round { font-size: 17px; color: var(--primary); }
     .menu-toggle { display: none; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); border-radius: var(--radius-input); padding: 6px; cursor: pointer; }
     .topbar-meta { flex: 1; }
     .topbar-badge { font-size: var(--text-xs); font-weight: 600; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; }
@@ -177,13 +203,14 @@ interface NavItem {
       .mobile-backdrop { display: block; position: fixed; inset: 0; background: var(--backdrop-warm); z-index: 30; }
       .menu-toggle { display: inline-flex; }
       .topbar { padding: 0 var(--space-4); }
-      .topbar-badge, .user-meta { display: none; }
+      .topbar-badge, .user-meta, .theme-label { display: none; }
       .content { padding: var(--space-4); }
     }
   `]
 })
 export class AppComponent {
   readonly auth = inject(AuthService);
+  readonly themeService = inject(ThemeService);
   private readonly router = inject(Router);
 
   readonly mobileMenuOpen = signal(false);

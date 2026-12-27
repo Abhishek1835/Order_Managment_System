@@ -1,5 +1,4 @@
-/* Full custom Angular Material overrides in warm cream & terracotta palette.
-   Zero default indigo/blue anywhere. */
+/* Dynamic Angular Material overrides driven entirely by Light/Dark CSS tokens. */
 
 @use '@angular/material' as mat;
 
@@ -16,74 +15,78 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
+  transition: background-color 220ms ease, color 220ms ease;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Override Material 3 CSS custom properties to warm terracotta/cream */
-:root {
-  --mat-sys-primary: #C28A5B;
-  --mat-sys-on-primary: #FFFDF9;
-  --mat-sys-primary-container: #F3ECE0;
-  --mat-sys-on-primary-container: #3B342C;
-  --mat-sys-secondary: #9DB59B;
-  --mat-sys-on-secondary: #3B342C;
-  --mat-sys-secondary-container: #E8EFE7;
-  --mat-sys-on-secondary-container: #3B342C;
-  --mat-sys-tertiary: #D9A27E;
-  --mat-sys-error: #B86552;
-  --mat-sys-on-error: #FFFDF9;
-  --mat-sys-surface: #FFFDF9;
-  --mat-sys-surface-variant: #F3ECE0;
-  --mat-sys-on-surface: #3B342C;
-  --mat-sys-on-surface-variant: #8A7F70;
-  --mat-sys-outline: #D7CAB4;
-  --mat-sys-outline-variant: #E8DFD0;
-  --mat-sys-background: #FAF6EF;
-  --mat-sys-on-background: #3B342C;
+/* Override Material 3 CSS custom properties via active theme tokens */
+:root,
+[data-theme='dark'],
+[data-theme='light'] {
+  --mat-sys-primary: var(--primary);
+  --mat-sys-on-primary: var(--text-inverse);
+  --mat-sys-primary-container: var(--surface-hover);
+  --mat-sys-on-primary-container: var(--text);
+  --mat-sys-secondary: var(--accent-sage);
+  --mat-sys-on-secondary: var(--text-inverse);
+  --mat-sys-secondary-container: var(--accent-sage-soft);
+  --mat-sys-on-secondary-container: var(--text);
+  --mat-sys-tertiary: var(--accent-sand);
+  --mat-sys-error: var(--accent-blush);
+  --mat-sys-on-error: var(--text-inverse);
+  --mat-sys-surface: var(--surface);
+  --mat-sys-surface-variant: var(--surface-alt);
+  --mat-sys-on-surface: var(--text);
+  --mat-sys-on-surface-variant: var(--text-muted);
+  --mat-sys-outline: var(--border-strong);
+  --mat-sys-outline-variant: var(--border);
+  --mat-sys-background: var(--bg);
+  --mat-sys-on-background: var(--text);
 
-  --mdc-filled-button-container-color: #C28A5B;
-  --mdc-filled-button-label-text-color: #FFFDF9;
-  --mdc-outlined-button-outline-color: #D7CAB4;
-  --mdc-outlined-button-label-text-color: #3B342C;
-  --mdc-text-button-label-text-color: #C28A5B;
-  --mdc-outlined-text-field-focus-outline-color: #C28A5B;
-  --mdc-outlined-text-field-hover-outline-color: #C28A5B;
-  --mdc-outlined-text-field-outline-color: #E8DFD0;
-  --mdc-outlined-text-field-focus-label-text-color: #AD774A;
-  --mdc-outlined-text-field-label-text-color: #8A7F70;
-  --mdc-outlined-text-field-input-text-color: #3B342C;
-  --mdc-outlined-text-field-caret-color: #C28A5B;
-  --mdc-checkbox-selected-checkmark-color: #FFFDF9;
-  --mdc-checkbox-selected-focus-icon-color: #C28A5B;
-  --mdc-checkbox-selected-hover-icon-color: #AD774A;
-  --mdc-checkbox-selected-icon-color: #C28A5B;
-  --mdc-checkbox-selected-pressed-icon-color: #AD774A;
-  --mat-select-focused-arrow-color: #C28A5B;
-  --mat-select-panel-background-color: #FFFDF9;
-  --mat-option-selected-state-label-text-color: #AD774A;
-  --mat-option-hover-state-layer-color: #F3ECE0;
-  --mat-option-focus-state-layer-color: #F3ECE0;
-  --mat-option-selected-state-layer-color: rgba(194, 138, 91, 0.14);
-  --mat-datepicker-calendar-date-selected-state-background-color: #C28A5B;
-  --mat-datepicker-calendar-date-selected-state-text-color: #FFFDF9;
-  --mat-datepicker-calendar-date-today-outline-color: #C28A5B;
-  --mat-datepicker-calendar-date-hover-state-background-color: #F3ECE0;
-  --mat-datepicker-calendar-container-background-color: #FFFDF9;
-  --mat-datepicker-calendar-container-text-color: #3B342C;
-  --mdc-dialog-container-color: #FFFDF9;
+  --mdc-filled-button-container-color: var(--primary);
+  --mdc-filled-button-label-text-color: var(--text-inverse);
+  --mdc-outlined-button-outline-color: var(--border-strong);
+  --mdc-outlined-button-label-text-color: var(--text);
+  --mdc-text-button-label-text-color: var(--primary);
+  --mdc-outlined-text-field-focus-outline-color: var(--primary);
+  --mdc-outlined-text-field-hover-outline-color: var(--primary);
+  --mdc-outlined-text-field-outline-color: var(--border-strong);
+  --mdc-outlined-text-field-focus-label-text-color: var(--primary);
+  --mdc-outlined-text-field-label-text-color: var(--text-muted);
+  --mdc-outlined-text-field-input-text-color: var(--text);
+  --mdc-outlined-text-field-caret-color: var(--primary);
+  --mdc-checkbox-selected-checkmark-color: var(--text-inverse);
+  --mdc-checkbox-selected-focus-icon-color: var(--primary);
+  --mdc-checkbox-selected-hover-icon-color: var(--primary-hover);
+  --mdc-checkbox-selected-icon-color: var(--primary);
+  --mdc-checkbox-selected-pressed-icon-color: var(--primary-hover);
+  --mat-select-focused-arrow-color: var(--primary);
+  --mat-select-panel-background-color: var(--surface-panel);
+  --mat-option-label-text-color: var(--text);
+  --mat-option-selected-state-label-text-color: var(--primary);
+  --mat-option-hover-state-layer-color: var(--surface-hover);
+  --mat-option-focus-state-layer-color: var(--surface-hover);
+  --mat-option-selected-state-layer-color: var(--primary-soft);
+  --mat-datepicker-calendar-date-selected-state-background-color: var(--primary);
+  --mat-datepicker-calendar-date-selected-state-text-color: var(--text-inverse);
+  --mat-datepicker-calendar-date-today-outline-color: var(--primary);
+  --mat-datepicker-calendar-date-hover-state-background-color: var(--surface-hover);
+  --mat-datepicker-calendar-container-background-color: var(--surface-panel);
+  --mat-datepicker-calendar-container-text-color: var(--text);
+  --mdc-dialog-container-color: var(--surface-panel);
   --mdc-dialog-container-shape: 16px;
-  --mdc-plain-tooltip-container-color: #3B342C;
-  --mdc-plain-tooltip-supporting-text-color: #FFFDF9;
+  --mdc-plain-tooltip-container-color: var(--surface-hover);
+  --mdc-plain-tooltip-supporting-text-color: var(--text);
   --mat-paginator-container-background-color: transparent;
-  --mat-paginator-container-text-color: #8A7F70;
-  --mat-autocomplete-background-color: #FFFDF9;
-  --mat-menu-container-color: #FFFDF9;
-  --mat-divider-color: #E8DFD0;
-  --mat-standard-button-toggle-selected-state-background-color: #F3ECE0;
+  --mat-paginator-container-text-color: var(--text-muted);
+  --mat-autocomplete-background-color: var(--surface-panel);
+  --mat-menu-container-color: var(--surface-panel);
+  --mat-divider-color: var(--border);
+  --mat-standard-button-toggle-selected-state-background-color: var(--surface-hover);
   --mat-table-background-color: transparent;
-  --mat-table-header-headline-color: #6F6457;
-  --mat-table-row-item-label-text-color: #3B342C;
-  --mat-table-row-item-outline-color: #E8DFD0;
+  --mat-table-header-headline-color: var(--text-muted);
+  --mat-table-row-item-label-text-color: var(--text);
+  --mat-table-row-item-outline-color: var(--border);
 }
 
 /* Global typography & focus rules */
@@ -91,16 +94,16 @@ h1, h2, h3, .font-display {
   font-family: var(--font-display);
   color: var(--text);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 a {
-  color: var(--primary-hover);
+  color: var(--primary);
   text-decoration: none;
   transition: color var(--duration-fast) ease;
 
   &:hover {
-    color: var(--text);
+    color: var(--primary-hover);
   }
 }
 
@@ -116,7 +119,7 @@ a {
 .mat-mdc-flat-button {
   border-radius: var(--radius-input) !important;
   font-family: var(--font-body) !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   letter-spacing: 0.01em !important;
   transition: background-color var(--duration-fast) ease,
               transform var(--duration-fast) ease,
@@ -128,16 +131,16 @@ a {
 .mat-mdc-flat-button.mat-primary {
   background-color: var(--primary) !important;
   color: var(--text-inverse) !important;
-  box-shadow: var(--shadow-sm) !important;
+  box-shadow: var(--primary-glow) !important;
 
   &:hover:not(:disabled) {
     background-color: var(--primary-hover) !important;
     transform: translateY(-1px);
-    box-shadow: var(--shadow-card) !important;
+    box-shadow: var(--primary-glow-hover) !important;
   }
 
   &:disabled {
-    background-color: var(--border-strong) !important;
+    opacity: 0.5;
     color: var(--text-muted) !important;
   }
 }
@@ -145,21 +148,23 @@ a {
 .mat-mdc-outlined-button {
   border-color: var(--border-strong) !important;
   color: var(--text) !important;
-  background-color: var(--surface) !important;
+  background-color: var(--btn-secondary-bg) !important;
 
   &:hover:not(:disabled) {
-    background-color: var(--surface-alt) !important;
+    background-color: var(--surface-hover) !important;
+    border-color: var(--primary) !important;
   }
 }
 
 .cdk-overlay-backdrop.cdk-overlay-dark-backdrop {
   background: var(--backdrop-warm) !important;
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(4px);
 }
 
 .mat-mdc-dialog-surface {
-  background-color: var(--surface) !important;
-  border: 1px solid var(--border);
+  background-color: var(--surface-panel) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-dialog) !important;
   box-shadow: var(--shadow-dialog) !important;
   animation: dialogScaleIn 200ms var(--ease-out);
@@ -168,8 +173,9 @@ a {
 .mat-mdc-select-panel,
 .mat-mdc-autocomplete-panel,
 .mat-mdc-menu-panel {
-  background-color: var(--surface) !important;
-  border: 1px solid var(--border);
+  background-color: var(--surface-panel) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-input) !important;
   box-shadow: var(--shadow-card) !important;
 }
@@ -207,19 +213,21 @@ a {
 
 /* Reusable cards and surfaces */
 .cream-card {
-  background: var(--surface);
+  background: var(--surface-card);
+  backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   padding: var(--space-5);
   transition: transform var(--duration-fast) var(--ease-out),
               box-shadow var(--duration-fast) var(--ease-out),
+              background-color 220ms ease,
               border-color var(--duration-fast) ease;
 
   &.interactive:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-hover);
-    border-color: var(--border-strong);
+    border-color: var(--primary);
   }
 }
 
@@ -235,9 +243,9 @@ a {
   color: var(--text-inverse);
   font-family: var(--font-body);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--primary-glow);
   transition: background-color var(--duration-fast) ease,
               transform var(--duration-fast) ease,
               box-shadow var(--duration-fast) ease;
@@ -245,11 +253,11 @@ a {
   &:hover:not(:disabled) {
     background-color: var(--primary-hover);
     transform: translateY(-1px);
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--primary-glow-hover);
   }
 
   &:disabled {
-    opacity: 0.55;
+    opacity: 0.48;
     cursor: not-allowed;
   }
 }
@@ -262,7 +270,7 @@ a {
   padding: 10px 16px;
   border-radius: var(--radius-input);
   border: 1px solid var(--border-strong);
-  background-color: var(--surface);
+  background-color: var(--btn-secondary-bg);
   color: var(--text);
   font-family: var(--font-body);
   font-size: var(--text-sm);
@@ -273,12 +281,12 @@ a {
               transform var(--duration-fast) ease;
 
   &:hover:not(:disabled) {
-    background-color: var(--surface-alt);
+    background-color: var(--surface-hover);
     border-color: var(--primary);
   }
 
   &:disabled {
-    opacity: 0.55;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 }
@@ -302,11 +310,11 @@ a {
 
   &:hover:not(:disabled) {
     background-color: var(--accent-blush);
-    color: var(--text);
+    color: var(--text-inverse);
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: 0.48;
     cursor: not-allowed;
   }
 }
@@ -329,11 +337,11 @@ a {
 
   &:hover:not(:disabled) {
     background-color: var(--accent-sage);
-    color: var(--text);
+    color: var(--text-inverse);
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: 0.48;
     cursor: not-allowed;
   }
 }
@@ -346,11 +354,11 @@ a {
   padding: 10px 14px;
   border-radius: var(--radius-input);
   border: 1px solid var(--border-strong);
-  background-color: var(--surface);
+  background-color: var(--input-bg);
   color: var(--text);
   font-family: var(--font-body);
   font-size: var(--text-sm);
-  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, background-color 220ms ease;
 
   &::placeholder {
     color: var(--text-muted);
@@ -367,15 +375,20 @@ a {
   }
 
   &.invalid {
-    border-color: #B86552;
-    box-shadow: 0 0 0 3px rgba(230, 183, 169, 0.45);
+    border-color: var(--accent-blush);
+    box-shadow: 0 0 0 3px var(--accent-blush-soft);
   }
 
   &:disabled {
-    background-color: var(--surface-alt);
+    background-color: var(--input-disabled-bg);
     color: var(--text-muted);
     cursor: not-allowed;
   }
+}
+
+.select-cream option {
+  background-color: var(--surface-panel);
+  color: var(--text);
 }
 
 .textarea-cream {
@@ -416,5 +429,5 @@ a {
 }
 
 .overdue-row {
-  background-color: rgba(230, 183, 169, 0.16) !important;
+  background-color: var(--overdue-bg) !important;
 }
