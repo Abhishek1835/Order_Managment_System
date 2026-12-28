@@ -44,6 +44,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/users/user-list.component').then((m) => m.UserListComponent)
   },
   {
+    path: 'contact',
+    title: 'Contact & Support — ProcureFlow',
+    data: { animation: 'Contact' },
+    loadComponent: () => import('./features/contact/contact.component').then((m) => m.ContactComponent)
+  },
+  {
     path: 'suppliers',
     canActivate: [authGuard, roleGuard('ADMIN', 'MANAGER', 'EXECUTIVE', 'DATA_ADMIN')],
     title: 'Suppliers — ProcureFlow',

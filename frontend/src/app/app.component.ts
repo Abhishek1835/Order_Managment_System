@@ -227,7 +227,8 @@ export class AppComponent {
     { label: 'Quotations',      route: '/quotations',      icon: 'request_quote',   roles: ['ADMIN', 'MANAGER', 'EXECUTIVE'] },
     { label: 'Purchase Orders', route: '/purchase-orders', icon: 'receipt_long',    roles: ['ADMIN', 'MANAGER', 'EXECUTIVE'] },
     { label: 'Delivery Map',    route: '/delivery-map',    icon: 'public',          roles: ['ADMIN', 'MANAGER', 'EXECUTIVE'] },
-    { label: 'Users',           route: '/users',           icon: 'manage_accounts', roles: ['ADMIN'] }
+    { label: 'Users',           route: '/users',           icon: 'manage_accounts', roles: ['ADMIN'] },
+    { label: 'Contact Admins',  route: '/contact',         icon: 'support_agent',   roles: ['ADMIN', 'MANAGER', 'EXECUTIVE', 'DATA_ADMIN', 'REQUESTER'] }
   ];
 
   readonly visibleNavItems = computed(() => {

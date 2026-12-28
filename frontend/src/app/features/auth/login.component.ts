@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { ApiErrorResponse } from '../../core/models/procurement.models';
 import { AuthService } from '../../core/services/auth.service';
@@ -19,7 +19,7 @@ interface DemoAccount {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, LoginMap3dComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, LoginMap3dComponent],
   template: `
     <div class="ctrl-canvas">
       <div class="dot-grid" aria-hidden="true"></div>
@@ -101,6 +101,7 @@ interface DemoAccount {
             </button>
             <div class="help-popover" *ngIf="helpOpen()">
               For password resets or account access, please contact your system administrator.
+              <a routerLink="/contact" class="help-cta" (click)="helpOpen.set(false)">Contact Owners &amp; Admins &rarr;</a>
             </div>
           </div>
         </div>
@@ -844,6 +845,10 @@ interface DemoAccount {
       color: #E7E2D8; font-size: 13px; line-height: 1.5;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
+    .help-cta {
+      display: inline-block; margin-top: 8px; color: #F5A55C; font-weight: 600; font-size: 13px;
+    }
+    .help-cta:hover { text-decoration: underline; }
 
     /* Main Stage */
     .stage {
@@ -1259,21 +1264,103 @@ interface DemoAccount {
     }
 
     @media (max-width: 960px) {
-      .top-bar { padding: 16px 20px 0; }
-      .sys-pill, .bottom-strip { display: none; }
+      .ctrl-canvas {
+        min-height: 100vh;
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      .top-bar {
+        padding: 14px 16px 8px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .brand-name { font-size: 19px; }
+      .brand-mark { width: 34px; height: 34px; font-size: 19px; }
+      .top-right { gap: 8px; }
+      .sys-pill { display: none; }
+      .season-pill { padding: 6px 10px; font-size: 12px; }
+      .help-link { padding: 6px 12px; font-size: 12.5px; }
+      .hud-mark { display: none; }
+      .radar-wrap { width: 420px; height: 420px; left: 50%; top: 38%; opacity: 0.65; }
+
       .stage {
         grid-template-columns: 1fr;
-        padding: 20px 16px 32px;
-        align-content: center;
+        gap: 24px;
+        padding: 18px 16px 24px;
+        align-content: start;
       }
-      .card-zone { order: 1; z-index: 6; }
+      .card-zone {
+        order: 1;
+        z-index: 6;
+        width: 100%;
+      }
+      .glass-card {
+        max-width: 100%;
+        padding: 26px 20px 22px;
+        box-sizing: border-box;
+      }
+      .card-head h2 { font-size: 26px; }
+      .card-head p { font-size: 14.5px; margin-bottom: 18px; }
+
+      /* Keep ALL features visible right below the Sign-In Card */
       .map-zone {
-        position: fixed; inset: 0; height: 100vh; max-height: none;
-        display: flex; opacity: 0.18; pointer-events: none; z-index: 1; justify-content: center;
+        order: 2;
+        position: relative;
+        height: auto;
+        max-height: none;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        z-index: 5;
       }
-      .hero-left-col { display: none; }
-      .map-box { width: 100%; }
-      .glass-card { padding: 26px 22px; }
+      .hero-left-col {
+        display: flex;
+        width: 100%;
+        gap: 14px;
+      }
+      .headline-wrap { text-align: center; }
+      .hero-kicker { justify-content: center; }
+      .headline-wrap h1 { font-size: 36px; }
+      .hero-sub { font-size: 13.5px; max-width: 420px; margin: 8px auto 0; }
+      .stat-grid { gap: 8px; }
+      .mini-stat { text-align: center; padding: 10px 6px; }
+      .mini-stat strong { font-size: 18px; }
+      .mini-stat span { font-size: 10.5px; }
+
+      .map-box {
+        width: 100%;
+        height: 360px;
+        border-radius: 16px;
+        background: rgba(16, 26, 22, 0.55);
+        border: 1px solid rgba(244, 241, 234, 0.10);
+        padding: 8px;
+        box-sizing: border-box;
+      }
+
+      .bottom-strip {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 14px;
+        padding: 12px 16px 18px;
+        font-size: 12px;
+      }
+      .strip-sep { display: none; }
+      .strip-note {
+        margin-left: 0;
+        width: 100%;
+        text-align: center;
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .season-pill span:last-child { display: none; }
+      .season-pill { padding: 7px; }
+      .headline-wrap h1 { font-size: 30px; }
+      .map-box { height: 290px; }
+      .chip-row { gap: 6px; }
+      .role-chip { font-size: 12px; padding: 5px 9px; }
     }
   `]
 })
