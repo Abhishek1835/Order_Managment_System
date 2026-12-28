@@ -177,7 +177,7 @@ All errors return `{ timestamp, status, error, message, path, fieldErrors[] }`.
 - **PO transitions**: `DRAFT → ISSUED → PARTIALLY_RECEIVED → RECEIVED`; `CANCELLED` from `DRAFT | ISSUED`.
 - **Quotation acceptance**: Accepting a quotation marks competing non-expired quotes for the same requisition as `REJECTED`.
 - **Delete protection**:
-  - Suppliers referenced by quotations or POs → `409 Conflict` with exact counts.
+  - Supply referenced by quotations or POs → `409 Conflict` with exact counts.
   - Products referenced by requisitions → `409 Conflict`.
   - Requisitions referenced by quotations or POs → `409 Conflict`.
   - Only `DRAFT` requisitions, `DRAFT` POs, and `RECEIVED | REJECTED | EXPIRED` quotations can be deleted.
